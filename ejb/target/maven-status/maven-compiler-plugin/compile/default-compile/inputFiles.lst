@@ -6,6 +6,7 @@ C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\d
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\CategoriaRespuestaDao.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\ClienteDao.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\CodigoSriRetencionDao.java
+C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\ConfiguracionCertificadoDao.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\ConfiguracionesDao.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\CuotaDao.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\CursoDao.java
@@ -33,6 +34,7 @@ C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\d
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\CategoriaRespuestaDaoImpl.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\ClienteDaoImpl.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\CodigoSriRetencionDaoImpl.java
+C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\ConfiguracionCertificadoDaoImpl.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\ConfiguracionesDaoImpl.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\CuotaDaoImpl.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\dao\impl\CursoDaoImpl.java
@@ -133,6 +135,7 @@ C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\m
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\CategoriaRespuesta.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\Cliente.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\CodigoSriRetencion.java
+C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\ConfiguracionCertificado.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\Configuraciones.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\Cuota.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\modelo\persistencia\entity\Curso.java
@@ -191,6 +194,7 @@ C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\m
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\AdministracionService.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\AuthService.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\AwsS3Service.java
+C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\CertificadoService.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\EmpresaService.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\EvaluacionService.java
 C:\Users\christian\git\educafacil\ejb\src\main\java\ec\mileniumtech\educafacil\service\facade\ContabilidadFacade.java

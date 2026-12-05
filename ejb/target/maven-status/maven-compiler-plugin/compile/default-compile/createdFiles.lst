@@ -9,10 +9,12 @@ ec\mileniumtech\educafacil\dao\impl\DocumentacionProveedorDaoImpl.class
 ec\mileniumtech\educafacil\service\FacturaXmlService.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\ObjetoEvaluacion.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\Pagos.class
+ec\mileniumtech\educafacil\service\CertificadoService.class
 ec\mileniumtech\educafacil\modelo\sri\Factura$PagosWrapper.class
 ec\mileniumtech\educafacil\dao\excepciones\BusinessException.class
 ec\mileniumtech\educafacil\modelo\persistencia\dto\ErrorDto.class
 ec\mileniumtech\educafacil\dao\impl\UsuarioDaoImpl.class
+ec\mileniumtech\educafacil\modelo\persistencia\entity\ConfiguracionCertificado.class
 ec\mileniumtech\educafacil\dao\impl\DaoProducer.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\Respuestas.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\CodigoSriRetencion.class
@@ -39,6 +41,7 @@ ec\mileniumtech\educafacil\modelo\persistencia\entity\Persona.class
 ec\mileniumtech\educafacil\service\sri\recepcion\Mensaje.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\Perfil.class
 ec\mileniumtech\educafacil\service\sri\validacion\SriXmlSchemaValidator$ClasspathXsdResolver.class
+ec\mileniumtech\educafacil\dao\ConfiguracionCertificadoDao.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\DetallePagos.class
 ec\mileniumtech\educafacil\dao\impl\SriformapagoDaoImpl.class
 ec\mileniumtech\educafacil\modelo\persistencia\entity\Capacitacion.class
@@ -225,6 +228,7 @@ ec\mileniumtech\educafacil\dao\impl\MatriculaDaoImpl.class
 ec\mileniumtech\educafacil\service\SriWebServiceService.class
 ec\mileniumtech\educafacil\dao\impl\EstablecimientoDaoImpl.class
 ec\mileniumtech\educafacil\service\RetencionIntegracionService.class
+ec\mileniumtech\educafacil\dao\impl\ConfiguracionCertificadoDaoImpl.class
 ec\mileniumtech\educafacil\dao\PlanificacionCursoDao.class
 ec\mileniumtech\educafacil\modelo\sri\NotaCredito$CampoAdicional.class
 ec\mileniumtech\educafacil\modelo\persistencia\dto\ComprobanteReporteDto.class
