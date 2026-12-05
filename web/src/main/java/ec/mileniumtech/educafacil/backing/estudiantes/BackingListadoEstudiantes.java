@@ -58,9 +58,11 @@ import com.opencsv.CSVWriter;
 import ec.mileniumtech.educafacil.backing.MensajesBacking;
 import ec.mileniumtech.educafacil.bean.estudiantes.BeanListadoEstudiantes;
 import ec.mileniumtech.educafacil.bean.usuarios.BeanLogin;
+import ec.mileniumtech.educafacil.modelo.persistencia.entity.ConfiguracionCertificado;
 import ec.mileniumtech.educafacil.modelo.persistencia.entity.Curso;
 import ec.mileniumtech.educafacil.modelo.persistencia.entity.Matricula;
 import ec.mileniumtech.educafacil.modelo.persistencia.entity.OfertaCursos;
+import ec.mileniumtech.educafacil.service.CertificadoService;
 import ec.mileniumtech.educafacil.service.facade.MatriculaFacade;
 import ec.mileniumtech.educafacil.utilitario.GeneracionPdf;
 import ec.mileniumtech.educafacil.utilitario.Mensaje;
@@ -113,6 +115,9 @@ public class BackingListadoEstudiantes implements Serializable {
 	@Inject
 	@Getter	
 	private BeanLogin beanLogin;
+	
+    @EJB
+    private CertificadoService certificadoService;
 		
 	@PostConstruct
 	public void iniciar() {
@@ -404,7 +409,8 @@ public class BackingListadoEstudiantes implements Serializable {
 	public void generaCertificadoPdf() {
 		jakarta.servlet.ServletContext servletContext = (jakarta.servlet.ServletContext) jakarta.faces.context.FacesContext.getCurrentInstance().getExternalContext().getContext();
 		jakarta.servlet.http.HttpServletResponse httpServletResponse = (jakarta.servlet.http.HttpServletResponse) jakarta.faces.context.FacesContext.getCurrentInstance().getExternalContext().getResponse();
-		GeneracionPdf.generarCertificado(getBeanListadoEstudiantes().getMatriculaSeleccionada(), getBeanLogin(), getMensajesBacking(), servletContext, httpServletResponse);
+		ConfiguracionCertificado configuracionCertificado=certificadoService.obtenerConfiguracionPorCurso(getBeanListadoEstudiantes().getCursoSeleccionado().getCursId());
+		GeneracionPdf.generarCertificado(getBeanListadoEstudiantes().getMatriculaSeleccionada(),configuracionCertificado, getBeanLogin(), getMensajesBacking(), servletContext, httpServletResponse);
 
 	}
 	public void mostrarDialogoBuscar() {

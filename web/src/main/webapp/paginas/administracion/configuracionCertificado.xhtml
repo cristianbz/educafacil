@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui">
+
+<ui:composition template="/WEB-INF/templates/templateprincipal.xhtml">
+
+    <ui:define name="contenido">
+        <f:event listener="#{backingLogin.validarSesion()}" type="preRenderView" />
+        
+        <h:form id="formCertificado" prependId="false" enctype="multipart/form-data">
+            <p:growl id="growl" life="3500" showDetail="true" />
+
+            <!-- BREADCRUMB -->
+            <p:breadCrumb styleClass="ui-breadcrumb p-mb-3">
+                <p:menuitem value="Inicio" icon="pi pi-home" outcome="/paginas/index?faces-redirect=true" />
+                <p:menuitem value="Administración" url="#" />
+                <p:menuitem value="Configuración de Certificados" url="#" />
+            </p:breadCrumb>
+
+            <!-- ENCABEZADO DE LA PÁGINA -->
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="page-title">
+                    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin: 0;">Configuración de Certificados</h2>
+                    <small style="color: var(--text-muted); font-size: 0.875rem;">Diseña la plantilla, ajusta la ubicación de textos y configura la emisión de certificados</small>
+                </div>
+                <div class="page-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <p:commandButton value="Restablecer Posiciones" icon="pi pi-refresh"
+                                     actionListener="#{backingConfiguracionCertificado.restablecerValoresPorDefecto()}"
+                                     process="@this" update="panelParametros panelPreview growl"
+                                     styleClass="ui-button-outlined ui-button-secondary shadow-sm" />
+
+                    <p:commandButton value="Descargar PDF de Prueba" icon="pi pi-file-pdf"
+                                     actionListener="#{backingConfiguracionCertificado.descargarPdfPrueba()}"
+                                     ajax="false" process="@form"
+                                     styleClass="ui-button-outlined ui-button-danger shadow-sm" />
+
+                    <p:commandButton value="Guardar Configuración" icon="pi pi-check"
+                                     actionListener="#{backingConfiguracionCertificado.guardar()}"
+                                     process="@form" update="growl panelPreview panelParametros"
+                                     styleClass="ui-button-primary shadow-sm" style="font-weight: 700;" />
+                </div>
+            </div>
+
+            <!-- SELECTOR DE CURSO (GLOBAL O ESPECÍFICO) -->
+            <p:panel styleClass="card shadow-sm p-mb-4" style="margin-bottom: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                <div class="ui-fluid p-formgrid p-grid" style="align-items: center;">
+                    <div class="p-field p-col-12 p-md-8" style="margin-bottom: 0;">
+                        <p:outputLabel for="selCursoConfig" value="Aplicar configuración para:" styleClass="font-semibold p-d-block p-mb-1 p-text-secondary" />
+                        <p:selectOneMenu id="selCursoConfig" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado}"
+                                         converter="selectOneMenuConverter" filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="🌟 Plantilla General (Para todos los cursos por defecto)" itemValue="#{null}" />
+                            <f:selectItems value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.listaCursos}"
+                                           var="cur" itemLabel="#{cur.cursNombre}" itemValue="#{cur}" />
+                            <p:ajax event="change" listener="#{backingConfiguracionCertificado.onCursoChange()}"
+                                    update="panelParametros panelPreview growl" onstart="showLoading();" oncomplete="hideLoading();" />
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="p-col-12 p-md-4" style="text-align: right; padding-top: 1.25rem;">
+                        <span class="p-badge p-badge-info" style="font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 20px;">
+                            <i class="pi pi-info-circle" style="margin-right: 4px;"></i>
+                            #{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado != null ? 'Diseño Personalizado' : 'Plantilla Global'}
+                        </span>
+                    </div>
+                </div>
+            </p:panel>
+
+            <!-- CONTENEDOR PRINCIPAL: 2 COLUMNAS (CONFIGURACIÓN Y VISTA PREVIA) -->
+            <div class="p-grid">
+                
+                <!-- ════════════════════════════════════════════════════════════
+                     COLUMNA IZQUIERDA: CONFIGURACIÓN, SUBIDA Y COORDENADAS
+                     ════════════════════════════════════════════════════════════ -->
+                <div class="p-col-12 p-lg-5" id="colConfiguracion">
+                    <p:outputPanel id="panelParametros">
+                        
+                        <!-- 1. TARJETA: MODELO DEL CERTIFICADO (SUBIDA DE IMAGEN) -->
+                        <div class="card shadow-sm p-p-3 p-mb-3" style="background: white; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #eff6ff; color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">
+                                    1
+                                </div>
+                                <div>
+                                    <h4 style="margin: 0; font-weight: 700; font-size: 1.05rem; color: var(--text-main);">Modelo del certificado</h4>
+                                    <small style="color: var(--text-muted);">Sube una imagen horizontal en alta resolución.</small>
+                                </div>
+                            </div>
+
+                            <!-- ÁREA DE CARGA DE ARCHIVO ESTILIZADA -->
+                            <div style="border: 2px dashed #cbd5e1; border-radius: 12px; padding: 1.5rem 1rem; text-align: center; background-color: #f8fafc; transition: border-color 0.2s;">
+                                <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #e0e7ff; color: #4338ca; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem auto; font-size: 1.4rem;">
+                                    <i class="pi pi-upload"></i>
+                                </div>
+                                <h5 style="margin: 0 0 0.25rem 0; font-weight: 700; color: var(--text-main);">Haz clic para subir tu diseño</h5>
+                                <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0 0 1rem 0;">PNG, JPG o WEBP • Recomendado 1600 × 1130 px (A4 horizontal)</p>
+                                
+                                <p:fileUpload listener="#{backingConfiguracionCertificado.handleFileUpload}"
+                                              mode="advanced" auto="true"
+                                              allowTypes="/(\.|\/)(gif|jpe?g|png|webp)$/i"
+                                              invalidTypeMessage="Solo se permiten imágenes (PNG, JPG, WEBP, GIF)"
+                                              invalidSizeMessage="La imagen no debe superar los 5MB"
+                                              maxChunkSize="5000000"
+                                              update="panelPreview growl formCertificado"
+                                              label="Subir Imagen de Fondo"
+                                              chooseIcon="pi pi-image"
+                                              styleClass="p-d-inline-block" />
+                            </div>
+
+                            <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                                <span>Plantilla actual:</span>
+                                <strong style="color: var(--text-main);">#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertPlantillaImagen}</strong>
+                            </div>
+                        </div>
+
+                        <!-- 2. TARJETA: ENTREGA DEL CERTIFICADO -->
+                        <div class="card shadow-sm p-p-3 p-mb-3" style="background: white; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #eff6ff; color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">
+                                    2
+                                </div>
+                                <div>
+                                    <h4 style="margin: 0; font-weight: 700; font-size: 1.05rem; color: var(--text-main);">Entrega del certificado</h4>
+                                    <small style="color: var(--text-muted);">Configura cuándo y en qué formato se emitirá.</small>
+                                </div>
+                            </div>
+
+                            <div class="ui-fluid p-formgrid p-grid">
+                                <div class="p-field p-col-12 p-md-6">
+                                    <p:outputLabel for="selFormato" value="Formato de descarga" styleClass="font-semibold p-text-secondary" />
+                                    <p:selectOneMenu id="selFormato" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFormato}">
+                                        <f:selectItem itemLabel="Documento PDF" itemValue="PDF" />
+                                    </p:selectOneMenu>
+                                </div>
+
+                                <div class="p-field p-col-12 p-md-6">
+                                    <p:outputLabel for="selIdioma" value="Idioma" styleClass="font-semibold p-text-secondary" />
+                                    <p:selectOneMenu id="selIdioma" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertIdioma}">
+                                        <f:selectItem itemLabel="Español" itemValue="ES" />
+                                        <f:selectItem itemLabel="Inglés" itemValue="EN" />
+                                    </p:selectOneMenu>
+                                </div>
+                            </div>
+
+                            <!-- SWITCH ENVÍO AUTOMÁTICO -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; margin-top: 0.5rem;">
+                                <div>
+                                    <div style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">Envío automático</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">Enviar al estudiante cuando complete el curso.</div>
+                                </div>
+                                <p:selectBooleanCheckbox value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertEnvioAutomatico}">
+                                    <p:ajax update="growl" />
+                                </p:selectBooleanCheckbox>
+                            </div>
+                        </div>
+
+                        <!-- 3. TARJETA: UBICACIÓN Y POSICIÓN DE TEXTOS (COORDENADAS Y ESTILOS) -->
+                        <div class="card shadow-sm p-p-3" style="background: white; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #eff6ff; color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">
+                                    3
+                                </div>
+                                <div>
+                                    <h4 style="margin: 0; font-weight: 700; font-size: 1.05rem; color: var(--text-main);">Ubicación y Estilo de Textos</h4>
+                                    <small style="color: var(--text-muted);">Ajusta la posición vertical (Y), tamaño y color de cada elemento</small>
+                                </div>
+                            </div>
+
+                            <p:accordionPanel multiple="true" activeIndex="0,1" styleClass="custom-accordion">
+                                
+                                <!-- PANEL A: TÍTULO Y OTORGADO -->
+                                <p:tab title="1. Encabezado y Otorgado">
+                                    <div class="ui-fluid">
+                                        <!-- Título -->
+                                        <div class="p-field p-mb-2">
+                                            <p:outputLabel for="txtTitulo" value="Texto del Título:" styleClass="font-semibold" />
+                                            <p:inputText id="txtTitulo" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTitulo}">
+                                                <p:ajax event="keyup" update="panelPreview" />
+                                            </p:inputText>
+                                        </div>
+                                        <div class="p-formgrid p-grid p-mb-3">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posTituloY" value="Posición Y (pt):" />
+                                                <p:spinner id="posTituloY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTituloY}" min="50" max="550" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="sizeTitulo" value="Tamaño (pt):" />
+                                                <p:spinner id="sizeTitulo" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTituloSize}" min="8" max="30">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                        </div>
+
+                                        <!-- Texto Otorgado -->
+                                        <div class="p-field p-mb-2">
+                                            <p:outputLabel for="txtOtorgado" value="Texto de Concesión:" styleClass="font-semibold" />
+                                            <p:inputText id="txtOtorgado" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTextoOtorgado}">
+                                                <p:ajax event="keyup" update="panelPreview" />
+                                            </p:inputText>
+                                        </div>
+                                        <div class="p-formgrid p-grid">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posOtorgadoY" value="Posición Y (pt):" />
+                                                <p:spinner id="posOtorgadoY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertOtorgadoY}" min="50" max="550" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="sizeOtorgado" value="Tamaño (pt):" />
+                                                <p:spinner id="sizeOtorgado" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertOtorgadoSize}" min="10" max="36">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </p:tab>
+
+                                <!-- PANEL B: ESTUDIANTE Y CURSO -->
+                                <p:tab title="2. Nombre del Estudiante y Curso">
+                                    <div class="ui-fluid">
+                                        <!-- Estudiante -->
+                                        <p:outputLabel value="Nombre del Estudiante (Centro)" styleClass="font-semibold p-d-block p-mb-1" />
+                                        <div class="p-formgrid p-grid p-mb-3">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posEstudianteY" value="Posición Y (pt):" />
+                                                <p:spinner id="posEstudianteY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertEstudianteY}" min="50" max="550" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="sizeEstudiante" value="Tamaño (pt):" />
+                                                <p:spinner id="sizeEstudiante" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertEstudianteSize}" min="14" max="42">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                        </div>
+
+                                        <!-- Texto Completado -->
+                                        <div class="p-field p-mb-2">
+                                            <p:outputLabel for="txtCompletado" value="Frase de Cumplimiento:" styleClass="font-semibold" />
+                                            <p:inputText id="txtCompletado" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTextoCompletado}">
+                                                <p:ajax event="keyup" update="panelPreview" />
+                                            </p:inputText>
+                                        </div>
+                                        <div class="p-formgrid p-grid p-mb-3">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posCompletadoY" value="Posición Y (pt):" />
+                                                <p:spinner id="posCompletadoY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCompletadoY}" min="50" max="550" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="sizeCompletado" value="Tamaño (pt):" />
+                                                <p:spinner id="sizeCompletado" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCompletadoSize}" min="8" max="24">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                        </div>
+
+                                        <!-- Curso -->
+                                        <p:outputLabel value="Nombre del Curso" styleClass="font-semibold p-d-block p-mb-1" />
+                                        <div class="p-formgrid p-grid">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posCursoY" value="Posición Y (pt):" />
+                                                <p:spinner id="posCursoY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCursoY}" min="50" max="550" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="sizeCurso" value="Tamaño (pt):" />
+                                                <p:spinner id="sizeCurso" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCursoSize}" min="12" max="36">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </p:tab>
+
+                                <!-- PANEL C: FECHAS, FIRMAS Y QR -->
+                                <p:tab title="3. Fechas, Firmas y Código QR">
+                                    <div class="ui-fluid">
+                                        <!-- Fechas / Horas -->
+                                        <p:outputLabel value="Línea de Fechas y Duración" styleClass="font-semibold p-d-block p-mb-1" />
+                                        <div class="p-formgrid p-grid p-mb-3">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posFechasY" value="Posición Y (pt):" />
+                                                <p:spinner id="posFechasY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFechasY}" min="40" max="400" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="sizeFechas" value="Tamaño (pt):" />
+                                                <p:spinner id="sizeFechas" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFechasSize}" min="8" max="20">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                        </div>
+
+                                        <!-- Firmas -->
+                                        <div class="p-field p-mb-2">
+                                            <p:outputLabel for="txtFirmaIzq" value="Firma Izquierda (Cargo / Título):" styleClass="font-semibold" />
+                                            <p:inputText id="txtFirmaIzq" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmaIzquierdaCargo}">
+                                                <p:ajax event="keyup" update="panelPreview" />
+                                            </p:inputText>
+                                        </div>
+
+                                        <div class="p-field p-mb-2">
+                                            <p:outputLabel for="txtFirmaDer" value="Firma Derecha (Cargo / Título):" styleClass="font-semibold" />
+                                            <p:inputText id="txtFirmaDer" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmaDerechaCargo}">
+                                                <p:ajax event="keyup" update="panelPreview" />
+                                            </p:inputText>
+                                        </div>
+
+                                        <div class="p-formgrid p-grid p-mb-3">
+                                            <div class="p-field p-col-6">
+                                                <p:outputLabel for="posFirmasY" value="Posición Y Firmas (pt):" />
+                                                <p:spinner id="posFirmasY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmasY}" min="20" max="200" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-6" style="padding-top: 1.5rem;">
+                                                <p:selectBooleanCheckbox itemLabel="Mostrar Firmas" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmasActivo}">
+                                                    <p:ajax update="panelPreview" />
+                                                </p:selectBooleanCheckbox>
+                                            </div>
+                                        </div>
+
+                                        <!-- Código QR -->
+                                        <p:outputLabel value="Código QR de Validación" styleClass="font-semibold p-d-block p-mb-1" />
+                                        <div class="p-formgrid p-grid">
+                                            <div class="p-field p-col-4">
+                                                <p:outputLabel for="posQrX" value="Posición X:" />
+                                                <p:spinner id="posQrX" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertQrX}" min="20" max="750" stepFactor="10">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-4">
+                                                <p:outputLabel for="posQrY" value="Posición Y:" />
+                                                <p:spinner id="posQrY" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertQrY}" min="10" max="300" stepFactor="5">
+                                                    <p:ajax event="change" update="panelPreview" />
+                                                </p:spinner>
+                                            </div>
+                                            <div class="p-field p-col-4" style="padding-top: 1.5rem;">
+                                                <p:selectBooleanCheckbox itemLabel="Mostrar QR" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertQrActivo}">
+                                                    <p:ajax update="panelPreview" />
+                                                </p:selectBooleanCheckbox>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </p:tab>
+                            </p:accordionPanel>
+                        </div>
+                    </p:outputPanel>
+                </div>
+
+                <!-- ════════════════════════════════════════════════════════════
+                     COLUMNA DERECHA: VISTA PREVIA INTERACTIVA EN TIEMPO REAL
+                     ════════════════════════════════════════════════════════════ -->
+                <div class="p-col-12 p-lg-7" id="colVistaPrevia">
+                    <div class="card shadow-sm p-p-4" style="background: white; border-radius: 12px; border: 1px solid var(--border-color); position: sticky; top: 1.5rem;">
+                        
+                        <!-- ENCABEZADO VISTA PREVIA -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                            <div>
+                                <h3 style="margin: 0; font-weight: 700; font-size: 1.15rem; color: var(--text-main);">Vista previa</h3>
+                                <small style="color: var(--text-muted); font-size: 0.8rem;">Se actualiza automáticamente con tus cambios</small>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="display: inline-flex; align-items: center; gap: 6px; background-color: #ecfdf5; color: #059669; font-weight: 600; font-size: 0.8rem; padding: 0.25rem 0.75rem; border-radius: 20px; border: 1px solid #a7f3d0;">
+                                    <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #10b981;"></span>
+                                    Activo
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- CONTENEDOR DEL CANVAS DEL CERTIFICADO (ASPECT RATIO 1.414 / A4 HORIZONTAL) -->
+                        <p:outputPanel id="panelPreview" styleClass="certificate-canvas-wrapper" style="position: relative; width: 100%; padding-top: 70.6%; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0;">
+                            
+                            <!-- IMAGEN DE FONDO -->
+                            <img src="#{facesContext.externalContext.requestContextPath}#{backingConfiguracionCertificado.beanConfiguracionCertificado.urlImagenPlantilla}" 
+                                 alt="Plantilla Certificado"
+                                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: fill; z-index: 1;" />
+
+                            <!-- CONTENEDOR DE TEXTOS POSICIONADOS DINÁMICAMENTE EN % (iText 595pt altura) -->
+                            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; text-align: center;">
+                                
+                                <!-- 1. TÍTULO -->
+                                <div style="position: absolute; width: 100%; left: 0; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTituloY / 595.0 * 100)}%; transform: translateY(-50%); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; font-size: clamp(8px, 1.4vw, 16px); color: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTituloColor}; font-family: 'Inter', sans-serif;">
+                                    #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTitulo}
+                                </div>
+
+                                <!-- 2. OTORGADO -->
+                                <div style="position: absolute; width: 100%; left: 0; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertOtorgadoY / 595.0 * 100)}%; transform: translateY(-50%); font-weight: 700; font-size: clamp(12px, 2.2vw, 24px); color: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertOtorgadoColor}; font-family: 'Inter', sans-serif;">
+                                    #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTextoOtorgado}
+                                </div>
+
+                                <!-- 3. NOMBRE ESTUDIANTE -->
+                                <div style="position: absolute; width: 100%; left: 0; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertEstudianteY / 595.0 * 100)}%; transform: translateY(-50%); font-weight: 800; font-style: italic; font-size: clamp(16px, 3.2vw, 34px); color: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertEstudianteColor}; font-family: 'Georgia', serif;">
+                                    #{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploEstudiante}
+                                </div>
+
+                                <!-- 4. COMPLETADO -->
+                                <div style="position: absolute; width: 100%; left: 0; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCompletadoY / 595.0 * 100)}%; transform: translateY(-50%); font-weight: 400; font-size: clamp(8px, 1.2vw, 14px); color: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCompletadoColor}; font-family: 'Inter', sans-serif;">
+                                    #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertTextoCompletado}
+                                </div>
+
+                                <!-- 5. CURSO -->
+                                <div style="position: absolute; width: 100%; left: 0; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCursoY / 595.0 * 100)}%; transform: translateY(-50%); font-weight: 800; font-size: clamp(12px, 2.4vw, 26px); color: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertCursoColor}; font-family: 'Inter', sans-serif;">
+                                    #{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado != null ? backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado.cursNombre : backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploCurso}
+                                </div>
+
+                                <!-- 6. FECHAS Y HORAS -->
+                                <div style="position: absolute; width: 100%; left: 0; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFechasY / 595.0 * 100)}%; transform: translateY(-50%); font-weight: 500; font-size: clamp(7px, 1.1vw, 13px); color: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFechasColor}; font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                                    <span>#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploFechaInicio}</span>
+                                    <span style="color: #f59e0b; font-size: 0.8em;">●</span>
+                                    <span>#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploFechaFin}</span>
+                                    <span style="color: #f59e0b; font-size: 0.8em;">●</span>
+                                    <span>#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploHoras} horas</span>
+                                </div>
+
+                                <!-- 7. FIRMAS -->
+                                <ui:fragment rendered="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmasActivo}">
+                                    <!-- Firma Izquierda -->
+                                    <div style="position: absolute; left: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmaIzqX / 842.0 * 100}%; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmasY / 595.0 * 100)}%; transform: translate(-50%, -50%); text-align: center; width: 22%;">
+                                        <div style="border-top: 1px solid #94a3b8; padding-top: 4px; font-weight: 700; font-size: clamp(6px, 0.9vw, 11px); color: #334155; font-family: 'Inter', sans-serif;">
+                                            #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmaIzquierdaCargo}
+                                        </div>
+                                    </div>
+
+                                    <!-- Firma Derecha -->
+                                    <div style="position: absolute; left: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmaDerX / 842.0 * 100}%; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmasY / 595.0 * 100)}%; transform: translate(-50%, -50%); text-align: center; width: 22%;">
+                                        <div style="border-top: 1px solid #94a3b8; padding-top: 4px; font-weight: 700; font-size: clamp(6px, 0.9vw, 11px); color: #334155; font-family: 'Inter', sans-serif;">
+                                            #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertFirmaDerechaCargo}
+                                        </div>
+                                    </div>
+                                </ui:fragment>
+
+                                <!-- 8. CÓDIGO QR -->
+                                <ui:fragment rendered="#{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertQrActivo}">
+                                    <div style="position: absolute; left: #{backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertQrX / 842.0 * 100}%; top: #{100 - (backingConfiguracionCertificado.beanConfiguracionCertificado.configuracion.confCertQrY / 595.0 * 100)}%; transform: translate(-50%, -50%); background: white; padding: 4px; border-radius: 4px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center;">
+                                        <i class="pi pi-qrcode" style="font-size: clamp(14px, 2.5vw, 28px); color: #1e293b;"></i>
+                                    </div>
+                                </ui:fragment>
+
+                            </div>
+                        </p:outputPanel>
+
+                        <!-- BARRA INFERIOR DE ACCIONES DE LA VISTA PREVIA -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+                            <p:commandLink value="✏️ Datos de ejemplo" oncomplete="PF('dlgDatosEjemplo').show();"
+                                           process="@this" update=":formDatosEjemplo"
+                                           style="font-size: 0.875rem; color: var(--text-muted); text-decoration: none; font-weight: 600;" />
+
+                            <p:commandLink value="Cambiar diseño" onclick="document.querySelector('.p-fileupload-choose input').click();"
+                                           style="font-size: 0.875rem; color: var(--primary-color); font-weight: 700; text-decoration: none;" />
+                        </div>
+
+                        <!-- CONSEJO DE DISEÑO (ESTILO PROTOTIPO) -->
+                        <div style="background-color: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 1rem 1.25rem; margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background-color: #ede9fe; color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">
+                                <i class="pi pi-sparkles"></i>
+                            </div>
+                            <div>
+                                <h5 style="margin: 0 0 0.2rem 0; font-weight: 700; color: #5b21b6; font-size: 0.9rem;">Consejo de diseño</h5>
+                                <p style="margin: 0; color: #6d28d9; font-size: 0.825rem; line-height: 1.4;">
+                                    Deja libre la zona central de tu imagen para asegurar que los datos sean siempre legibles.
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </h:form>
+
+        <!-- DIÁLOGO PARA EDITAR DATOS DE PRUEBA / EJEMPLO -->
+        <p:dialog widgetVar="dlgDatosEjemplo" header="Personalizar Datos de Vista Previa"
+                  modal="true" responsive="true" width="450" resizable="false" appendTo="@(body)">
+            <h:form id="formDatosEjemplo">
+                <div class="ui-fluid p-p-2">
+                    <div class="p-field p-mb-3">
+                        <p:outputLabel for="ejEstudiante" value="Nombre del Estudiante:" />
+                        <p:inputText id="ejEstudiante" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploEstudiante}" required="true" />
+                    </div>
+                    <div class="p-field p-mb-3">
+                        <p:outputLabel for="ejCurso" value="Nombre del Curso:" />
+                        <p:inputText id="ejCurso" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploCurso}" required="true" />
+                    </div>
+                    <div class="p-formgrid p-grid p-mb-3">
+                        <div class="p-field p-col-6">
+                            <p:outputLabel for="ejFechaIni" value="Fecha Inicio:" />
+                            <p:inputText id="ejFechaIni" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploFechaInicio}" />
+                        </div>
+                        <div class="p-field p-col-6">
+                            <p:outputLabel for="ejFechaFin" value="Fecha Fin:" />
+                            <p:inputText id="ejFechaFin" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploFechaFin}" />
+                        </div>
+                    </div>
+                    <div class="p-field p-mb-4">
+                        <p:outputLabel for="ejHoras" value="Duración en Horas:" />
+                        <p:spinner id="ejHoras" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.ejemploHoras}" min="1" max="500" />
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                        <p:commandButton value="Aplicar a Vista Previa" icon="pi pi-check"
+                                         update=":formCertificado:panelPreview"
+                                         oncomplete="PF('dlgDatosEjemplo').hide();"
+                                         styleClass="ui-button-primary" />
+                    </div>
+                </div>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+</ui:composition>
+</html>
