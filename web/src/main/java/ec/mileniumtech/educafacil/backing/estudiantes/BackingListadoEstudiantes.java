@@ -411,7 +411,6 @@ public class BackingListadoEstudiantes implements Serializable {
 		jakarta.servlet.http.HttpServletResponse httpServletResponse = (jakarta.servlet.http.HttpServletResponse) jakarta.faces.context.FacesContext.getCurrentInstance().getExternalContext().getResponse();
 		ConfiguracionCertificado configuracionCertificado=certificadoService.obtenerConfiguracionPorCurso(getBeanListadoEstudiantes().getCursoSeleccionado().getCursId());
 		GeneracionPdf.generarCertificado(getBeanListadoEstudiantes().getMatriculaSeleccionada(),configuracionCertificado, getBeanLogin(), getMensajesBacking(), servletContext, httpServletResponse);
-
 	}
 	public void mostrarDialogoBuscar() {
 		nuevaBusqueda();
