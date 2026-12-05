@@ -13,8 +13,10 @@ import org.apache.logging.log4j.Logger;
 import ec.mileniumtech.educafacil.backing.MensajesBacking;
 import ec.mileniumtech.educafacil.bean.estudiantes.BeanFichaEstudiante;
 import ec.mileniumtech.educafacil.bean.usuarios.BeanLogin;
+import ec.mileniumtech.educafacil.modelo.persistencia.entity.ConfiguracionCertificado;
 import ec.mileniumtech.educafacil.modelo.persistencia.entity.Estudiante;
 import ec.mileniumtech.educafacil.modelo.persistencia.entity.Matricula;
+import ec.mileniumtech.educafacil.service.CertificadoService;
 import ec.mileniumtech.educafacil.service.facade.MatriculaFacade;
 import ec.mileniumtech.educafacil.utilitario.GeneracionPdf;
 import ec.mileniumtech.educafacil.utilitario.Mensaje;
@@ -65,7 +67,9 @@ public class BackingFichaEstudiante implements Serializable {
 	private HttpSession sesion;
 	
 	private ExternalContext ec;
-
+	
+	@EJB
+    private CertificadoService certificadoService;
 	
 	@PostConstruct
 	public void init() {
@@ -186,7 +190,8 @@ public class BackingFichaEstudiante implements Serializable {
 	public void generarPdf() {
 		jakarta.servlet.ServletContext servletContext = (jakarta.servlet.ServletContext) jakarta.faces.context.FacesContext.getCurrentInstance().getExternalContext().getContext();
 		jakarta.servlet.http.HttpServletResponse httpServletResponse = (jakarta.servlet.http.HttpServletResponse) jakarta.faces.context.FacesContext.getCurrentInstance().getExternalContext().getResponse();
-		GeneracionPdf.generarCertificado(getBeanFichaEstudiante().getMatriculaSeleccionada(), beanLogin, mensajesBacking, servletContext, httpServletResponse);
+		ConfiguracionCertificado configuracionCertificado=certificadoService.obtenerConfiguracionPorCurso(getBeanFichaEstudiante().getMatriculaSeleccionada().getOfertaCursos().getOfertaCapacitacion().getCurso().getCursId());
+		GeneracionPdf.generarCertificado(getBeanFichaEstudiante().getMatriculaSeleccionada(),configuracionCertificado, beanLogin, mensajesBacking, servletContext, httpServletResponse);
 
 	}
 	/**
