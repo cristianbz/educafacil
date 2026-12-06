@@ -19,6 +19,7 @@ import org.primefaces.model.StreamedContent;
 import ec.mileniumtech.educafacil.backing.MensajesBacking;
 import ec.mileniumtech.educafacil.bean.administracion.BeanConfiguracionCertificado;
 import ec.mileniumtech.educafacil.modelo.persistencia.entity.ConfiguracionCertificado;
+import ec.mileniumtech.educafacil.modelo.persistencia.entity.Curso;
 import ec.mileniumtech.educafacil.service.CertificadoService;
 import ec.mileniumtech.educafacil.utilitario.GeneracionPdf;
 import ec.mileniumtech.educafacil.utilitario.Mensaje;
@@ -74,7 +75,21 @@ public class BackingConfiguracionCertificado implements Serializable {
         getBeanConfiguracionCertificado().setListaConfiguraciones(certificadoService.listarTodasConfiguraciones());
     }
 
+    private void sincronizarCursoSeleccionado() {
+        Integer id = getBeanConfiguracionCertificado().getCursoIdSeleccionado();
+        if (id == null || id <= 0 || getBeanConfiguracionCertificado().getListaCursos() == null) {
+            getBeanConfiguracionCertificado().setCursoSeleccionado(null);
+            return;
+        }
+        Curso encontrado = getBeanConfiguracionCertificado().getListaCursos().stream()
+                .filter(c -> c.getCursId() == id)
+                .findFirst()
+                .orElse(null);
+        getBeanConfiguracionCertificado().setCursoSeleccionado(encontrado);
+    }
+
     public void cargarConfiguracionActual() {
+        sincronizarCursoSeleccionado();
         Integer cursId = (getBeanConfiguracionCertificado().getCursoSeleccionado() != null &&
                           getBeanConfiguracionCertificado().getCursoSeleccionado().getCursId() > 0)
                           ? getBeanConfiguracionCertificado().getCursoSeleccionado().getCursId() : null;
@@ -142,6 +157,7 @@ public class BackingConfiguracionCertificado implements Serializable {
 
     public void guardar() {
         try {
+            sincronizarCursoSeleccionado();
             if (getBeanConfiguracionCertificado().getCursoSeleccionado() != null &&
                 getBeanConfiguracionCertificado().getCursoSeleccionado().getCursId() > 0) {
                 getBeanConfiguracionCertificado().getConfiguracion().setCurso(getBeanConfiguracionCertificado().getCursoSeleccionado());
@@ -203,6 +219,7 @@ public class BackingConfiguracionCertificado implements Serializable {
 
     public void descargarPdfPrueba() {
         try {
+            sincronizarCursoSeleccionado();
             ServletContext servletContext = (ServletContext) FacesContext.getCurrentInstance().getExternalContext().getContext();
             HttpServletResponse response = (HttpServletResponse) FacesContext.getCurrentInstance().getExternalContext().getResponse();
 

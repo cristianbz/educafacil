@@ -29,6 +29,7 @@ public class BeanConfiguracionCertificado implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private List<Curso> listaCursos;
+    private Integer cursoIdSeleccionado;
     private Curso cursoSeleccionado;
     private ConfiguracionCertificado configuracion;
     private List<ConfiguracionCertificado> listaConfiguraciones;

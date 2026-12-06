@@ -185,7 +185,7 @@ public class GeneracionPdf {
                 BaseColor colorFirma = new BaseColor(71, 85, 105);
 
                 // Línea y textos firma izquierda
-//                dibujarLineaFirma(cb, firmaIzqX - 80, firmaIzqX + 80, firmasY + 18);
+                dibujarLineaFirma(cb, firmaIzqX - 80, firmaIzqX + 80, firmasY + 18);
                 if (configuracion.getConfCertFirmaIzquierdaNombre() != null && !configuracion.getConfCertFirmaIzquierdaNombre().trim().isEmpty()) {
                     showTextAligned(cb, bfHelveticaBold, 10, colorFirma, firmaIzqX, firmasY + 5, configuracion.getConfCertFirmaIzquierdaNombre());
                     showTextAligned(cb, bfHelvetica, 9, colorFirma, firmaIzqX, firmasY - 8, configuracion.getConfCertFirmaIzquierdaCargo());
@@ -194,7 +194,7 @@ public class GeneracionPdf {
                 }
 
                 // Línea y textos firma derecha
-//                dibujarLineaFirma(cb, firmaDerX - 80, firmaDerX + 80, firmasY + 18);
+                dibujarLineaFirma(cb, firmaDerX - 80, firmaDerX + 80, firmasY + 18);
                 if (configuracion.getConfCertFirmaDerechaNombre() != null && !configuracion.getConfCertFirmaDerechaNombre().trim().isEmpty()) {
                     showTextAligned(cb, bfHelveticaBold, 10, colorFirma, firmaDerX, firmasY + 5, configuracion.getConfCertFirmaDerechaNombre());
                     showTextAligned(cb, bfHelvetica, 9, colorFirma, firmaDerX, firmasY - 8, configuracion.getConfCertFirmaDerechaCargo());
