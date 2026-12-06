@@ -16,12 +16,16 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Getter
 @Setter
+@EqualsAndHashCode(of = "cursId")
+@ToString(of = "cursId")
 @Table(name="curso")
 @NamedQueries({
 	@NamedQuery(name = Curso.CARGAR_CURSOS,query = "SELECT C FROM Curso C ORDER BY C.cursNombre"),

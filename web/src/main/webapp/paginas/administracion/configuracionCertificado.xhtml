@@ -10,7 +10,7 @@
     <ui:define name="contenido">
         <f:event listener="#{backingLogin.validarSesion()}" type="preRenderView" />
         
-        <h:form id="formCertificado" prependId="false" enctype="multipart/form-data">
+        <h:form id="formCertificado" prependId="false">
             <p:growl id="growl" life="3500" showDetail="true" />
 
             <!-- BREADCRUMB -->
@@ -49,20 +49,22 @@
                 <div class="ui-fluid p-formgrid p-grid" style="align-items: center;">
                     <div class="p-field p-col-12 p-md-8" style="margin-bottom: 0;">
                         <p:outputLabel for="selCursoConfig" value="Aplicar configuración para:" styleClass="font-semibold p-d-block p-mb-1 p-text-secondary" />
-                        <p:selectOneMenu id="selCursoConfig" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado}"
-                                         converter="selectOneMenuConverter" filter="true" filterMatchMode="contains">
+                        <p:selectOneMenu id="selCursoConfig" value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoIdSeleccionado}"
+                                         filter="true" filterMatchMode="contains">
                             <f:selectItem itemLabel="🌟 Plantilla General (Para todos los cursos por defecto)" itemValue="#{null}" />
                             <f:selectItems value="#{backingConfiguracionCertificado.beanConfiguracionCertificado.listaCursos}"
-                                           var="cur" itemLabel="#{cur.cursNombre}" itemValue="#{cur}" />
-                            <p:ajax event="change" listener="#{backingConfiguracionCertificado.onCursoChange()}"
-                                    update="panelParametros panelPreview growl" onstart="showLoading();" oncomplete="hideLoading();" />
+                                           var="cur" itemLabel="#{cur.cursNombre}" itemValue="#{cur.cursId}" />
+                            <p:ajax event="change" listener="#{backingConfiguracionCertificado.onCursoChange()}" process="@this"
+                                    update="panelParametros panelPreview badgeTipoConfig growl" onstart="showLoading();" oncomplete="hideLoading();" />
                         </p:selectOneMenu>
                     </div>
                     <div class="p-col-12 p-md-4" style="text-align: right; padding-top: 1.25rem;">
-                        <span class="p-badge p-badge-info" style="font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 20px;">
-                            <i class="pi pi-info-circle" style="margin-right: 4px;"></i>
-                            #{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado != null ? 'Diseño Personalizado' : 'Plantilla Global'}
-                        </span>
+                        <h:panelGroup id="badgeTipoConfig">
+                            <span class="p-badge p-badge-info" style="font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 20px;">
+                                <i class="pi pi-info-circle" style="margin-right: 4px;"></i>
+                                #{backingConfiguracionCertificado.beanConfiguracionCertificado.cursoSeleccionado != null ? 'Diseño Personalizado' : 'Plantilla Global'}
+                            </span>
+                        </h:panelGroup>
                     </div>
                 </div>
             </p:panel>
